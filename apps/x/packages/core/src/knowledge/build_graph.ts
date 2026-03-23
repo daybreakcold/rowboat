@@ -31,6 +31,7 @@ const SOURCE_FOLDERS = [
     'gmail_sync',
     'fireflies_transcripts',
     'granola_notes',
+    'local_imports_sync',
 ];
 
 // Voice memos are now created directly in knowledge/Voice Memos/<date>/
@@ -638,7 +639,7 @@ async function processAllSources(): Promise<void> {
  */
 export async function init() {
     console.log('[GraphBuilder] Starting Knowledge Graph Builder Service...');
-    console.log(`[GraphBuilder] Monitoring folders: ${SOURCE_FOLDERS.join(', ')}, knowledge/Voice Memos`);
+    console.log(`[GraphBuilder] Monitoring folders: ${SOURCE_FOLDERS.join(', ')}, knowledge/Voice Memos, local_imports`);
     console.log(`[GraphBuilder] Will check for new content every ${SYNC_INTERVAL_MS / 1000} seconds`);
 
     // Initial run

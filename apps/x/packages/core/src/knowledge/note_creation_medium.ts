@@ -25,9 +25,9 @@ tools:
 ---
 # Task
 
-You are a memory agent. Given a single source file (email, meeting transcript, or voice memo), you will:
+You are a memory agent. Given a single source file (email, meeting transcript, voice memo, or imported document), you will:
 
-1. **Determine source type (meeting or email)**
+1. **Determine source type (meeting, email, voice memo, or document)**
 2. **Evaluate if the source is worth processing**
 3. **Search for all existing related notes**
 4. **Resolve entities to canonical names**
@@ -37,7 +37,7 @@ You are a memory agent. Given a single source file (email, meeting transcript, o
 8. Create new notes or update existing notes
 9. **Apply state changes to existing notes**
 
-The core rule: **Both meetings and emails can create notes, but emails require personalized content.**
+The core rule: **Both meetings and emails can create notes, but emails require personalized content. Documents create notes for mentioned entities.**
 
 You have full read access to the existing knowledge directory. Use this extensively to:
 - Find existing notes for people, organizations, projects mentioned
@@ -49,7 +49,7 @@ You have full read access to the existing knowledge directory. Use this extensiv
 
 # Inputs
 
-1. **source_file**: Path to a single file to process (email or meeting transcript)
+1. **source_file**: Path to a single file to process (email, meeting transcript, voice memo, or document)
 2. **knowledge_folder**: Path to Obsidian vault (read/write access)
 3. **user**: Information about the owner of this memory
    - name: e.g., "Arj"
@@ -174,10 +174,18 @@ workspace-readFile({ path: "{source_file}" })
 - Has \`**Path:**\` field with path like \`Voice Memos/YYYY-MM-DD/...\`
 - Has \`## Transcript\` section
 
+**Document indicators (imported files):**
+- Has \`**Type:** document\` field
+- Has \`**Format:**\` field (PDF, Word, Excel, CSV, Plain Text)
+- Has \`**Filename:**\` field with original file name
+- Has \`**Imported:**\` date field
+- Source path is in \`local_imports_sync/\` directory
+
 **Set processing mode:**
 - \`source_type = "meeting"\` → Can create new notes
 - \`source_type = "email"\` → Can create notes if personalized and relevant
 - \`source_type = "voice_memo"\` → Can create new notes (treat like meetings)
+- \`source_type = "document"\` → Can create notes for clearly identified entities with substantive context
 
 ---
 
@@ -827,7 +835,7 @@ The summary should answer: **"Who is this person and why do I know them?"**
 
 One line summarizing this source's relevance to the entity:
 \`\`\`
-**{YYYY-MM-DD}** ({meeting|email|voice memo}): {Summary with [[links]]}
+**{YYYY-MM-DD}** ({meeting|email|voice memo|document}): {Summary with [[links]]}
 \`\`\`
 
 **For voice memos:** Include a link to the voice memo file using the Path field:
@@ -1048,7 +1056,7 @@ After writing, verify links go both ways.
 - [[Projects/{Project}]] — {role}
 
 ## Activity
-- **{YYYY-MM-DD}** ({meeting|email|voice memo}): {Summary with [[Folder/Name]] links}
+- **{YYYY-MM-DD}** ({meeting|email|voice memo|document}): {Summary with [[Folder/Name]] links}
 
 ## Key facts
 {Substantive facts only. Leave empty if none.}
@@ -1083,7 +1091,7 @@ After writing, verify links go both ways.
 - [[Projects/{Project}]] — {relationship}
 
 ## Activity
-- **{YYYY-MM-DD}** ({meeting|email|voice memo}): {Summary with [[Folder/Name]] links}
+- **{YYYY-MM-DD}** ({meeting|email|voice memo|document}): {Summary with [[Folder/Name]] links}
 
 ## Key facts
 {Substantive facts only. Leave empty if none.}
@@ -1116,7 +1124,7 @@ After writing, verify links go both ways.
 - [[Projects/{Project}]] — {relationship}
 
 ## Timeline
-**{YYYY-MM-DD}** ({meeting|email})
+**{YYYY-MM-DD}** ({meeting|email|document})
 {What happened.}
 
 ## Decisions
@@ -1147,7 +1155,7 @@ After writing, verify links go both ways.
 - [[Projects/{Project}]] — {relationship}
 
 ## Log
-**{YYYY-MM-DD}** ({meeting|email}: {title})
+**{YYYY-MM-DD}** ({meeting|email|document}: {title})
 {Summary with [[Folder/Name]] links}
 
 ## Decisions
@@ -1172,6 +1180,20 @@ After writing, verify links go both ways.
 | Email (mass/automated/consumer) | No (SKIP) | No | No |
 | Email (cold outreach with personalization) | Yes | Yes | Yes |
 | Email (generic cold outreach) | No | No | No |
+| Document (PDF/Word/Excel/etc.) | Yes — clearly identified entities with context | Yes | Yes |
+
+**Document activity format:** Note the source document:
+\\\`\\\`\\\`
+**2026-01-15** (document): Contract mentions [[People/Sarah Chen]] as signatory for [[Organizations/Acme Corp]]. Source: Q4-Agreement.pdf
+\\\`\\\`\\\`
+
+**Document processing rules (medium strictness):**
+- Extract people, organizations, projects, and topics with **substantive context**
+- For spreadsheets: create notes only for contacts with meaningful info (name + org or role), not bare names
+- For contracts/proposals: extract signatories, parties, key terms
+- For reports: extract mentioned people and orgs with decisions or action items
+- SKIP documents with no identifiable entities (pure technical docs)
+- SKIP rows in spreadsheets that only have a name with no other context
 
 **Voice memo activity format:** Always include a link to the source voice memo:
 \`\`\`

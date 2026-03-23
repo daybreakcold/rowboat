@@ -7,6 +7,7 @@ export const ServiceName = z.enum([
   'fireflies',
   'granola',
   'voice_memo',
+  'local_files',
 ]);
 
 const ServiceEventBase = z.object({

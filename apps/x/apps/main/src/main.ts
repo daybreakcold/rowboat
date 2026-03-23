@@ -17,6 +17,7 @@ import { init as initCalendarSync } from "@x/core/dist/knowledge/sync_calendar.j
 import { init as initFirefliesSync } from "@x/core/dist/knowledge/sync_fireflies.js";
 import { init as initGranolaSync } from "@x/core/dist/knowledge/granola/sync.js";
 import { init as initGraphBuilder } from "@x/core/dist/knowledge/build_graph.js";
+import { init as initLocalFilesSync } from "@x/core/dist/knowledge/sync_local_files.js";
 import { init as initAgentRunner } from "@x/core/dist/agent-schedule/runner.js";
 import { initConfigs } from "@x/core/dist/config/initConfigs.js";
 import started from "electron-squirrel-startup";
@@ -166,6 +167,9 @@ app.whenReady().then(async () => {
 
   // start granola sync
   initGranolaSync();
+
+  // start local file import service (PDF, Word, Excel, CSV, TXT)
+  initLocalFilesSync();
 
   // start knowledge graph builder
   initGraphBuilder();
